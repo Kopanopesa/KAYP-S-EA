@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kayp's EA</title>
+<style>
+body {
+  background: #101010;
+  color: white;
+  font-family: Arial;
+  text-align: center;
+}
+h1 { color: red; }
+.robot {
+  font-size: 70px;
+}
+button {
+  background: red;
+  color: white;
+  padding: 15px;
+  border: none;
+  border-radius: 10px;
+}
+</style>
+</head>
+<body>
+<div class="robot">🤖</div>
+<h1>KAYP'S EA</h1>
+<p>GoldBot AI Demo</p>
+<p>MT5 Trading Assistant</p>
+<button>START DEMO</button>
+</body>
+</html>
