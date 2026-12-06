@@ -1,0 +1,9 @@
+{
+  "name": "KAYP'S EA Learning Simulator",
+  "short_name": "KAYP'S EA",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#101827",
+  "description": "A chart education simulator using fictional sample data."
+}

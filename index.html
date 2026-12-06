@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<link rel="manifest" href="manifest.webmanifest">
+<title>KAYP'S EA — Chart Learning</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#141f31;--muted:#9aabc2;--line:#29384e;--green:#36c98f;--red:#f07178;--gold:#f2c66d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#edf3fb;font:15px system-ui,Arial,sans-serif}
+header{padding:22px 18px;background:#101827;border-bottom:1px solid var(--line)}
+h1{font-size:22px;margin:0}header p{color:var(--muted);margin:5px 0 0}
+main{max-width:900px;margin:auto;padding:16px;display:grid;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px}
+h2{font-size:17px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#0d1727;border-radius:10px;padding:12px}.stat b{display:block;font-size:17px}.stat span{font-size:12px;color:var(--muted)}
+canvas{width:100%;height:250px;background:#0c1625;border-radius:10px;display:block}
+button{border:0;border-radius:10px;padding:11px 14px;background:var(--gold);color:#18202d;font-weight:700;margin:5px 5px 0 0}
+button.secondary{background:#27364d;color:#edf3fb}
+.notice{border-left:3px solid var(--gold);padding:10px 12px;background:#1a2638;border-radius:6px;color:#d9e2ef;font-size:13px}
+.answer{margin-top:10px;color:var(--gold);min-height:22px}
+ul{padding-left:20px;color:#d4deeb;line-height:1.6}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 18px 24px}
+@media(max-width:520px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}}
+</style>
+</head>
+<body>
+<header><h1>KAYP'S EA</h1><p>Gold chart learning simulator · Demo lessons only</p></header>
+<main>
+<section class="card">
+<h2>Practice chart</h2>
+<p class="muted">Fictional sample candles — not live XAUUSD prices.</p>
+<canvas id="chart" width="840" height="320" aria-label="Fictional candlestick practice chart"></canvas>
+<button id="newChart">Generate practice chart</button>
+<button class="secondary" id="toggle">Show learning notes</button>
+<div id="notes" class="notice" hidden>Look for the overall direction, nearby swing highs and lows, and whether candles show strong or weak movement. A single candle is not proof of what happens next.</div>
+</section>
+<section class="card">
+<h2>Learning checklist</h2>
+<div class="stats">
+<div class="stat"><b>01</b><span>Trend direction</span></div>
+<div class="stat"><b>02</b><span>Support & resistance</span></div>
+<div class="stat"><b>03</b><span>Candle patterns</span></div>
+</div>
+<ul>
+<li>Mark areas where price has repeatedly turned.</li>
+<li>Compare swing highs and swing lows to describe the trend.</li>
+<li>Study engulfing and pin-bar candles only after the candle closes.</li>
+<li>Record what you expected and what the sample chart actually did.</li>
+</ul>
+</section>
+<section class="card">
+<h2>Quick knowledge check</h2>
+<p>Why is it useful to wait for a candle to close before studying its pattern?</p>
+<button onclick="quiz(true)">The candle's shape can still change before it closes</button>
+<button class="secondary" onclick="quiz(false)">It guarantees the next candle's direction</button>
+<div class="answer" id="answer" aria-live="polite"></div>
+</section>
+<section class="card">
+<h2>Important</h2>
+<div class="notice">This is an educational prototype, not financial advice or a trading robot. It has no live market feed, broker login, account connection, signals, or order execution. Use it to learn chart concepts with fictional data only.</div>
+</section>
+</main>
+<footer>KAYP'S EA · Built for chart education</footer>
+<script>
+const canvas=document.getElementById('chart'),ctx=canvas.getContext('2d');
+function draw(){
+ const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);
+ ctx.strokeStyle='#25364b';ctx.lineWidth=1;
+ for(let y=35;y<h;y+=50){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+ let price=155, data=[];
+ for(let i=0;i<36;i++){let o=price,c=o+(Math.random()-.47)*13,hi=Math.max(o,c)+Math.random()*7,lo=Math.min(o,c)-Math.random()*7;data.push({o,c,hi,lo});price=c;}
+ let min=Math.min(...data.map(x=>x.lo))-5,max=Math.max(...data.map(x=>x.hi))+5;
+ const Y=v=>h-20-(v-min)/(max-min)*(h-40), step=w/data.length;
+ data.forEach((d,i)=>{let x=i*step+step/2,up=d.c>=d.o;ctx.strokeStyle=up?'#36c98f':'#f07178';ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.moveTo(x,Y(d.hi));ctx.lineTo(x,Y(d.lo));ctx.stroke();let top=Y(Math.max(d.o,d.c)),bottom=Y(Math.min(d.o,d.c));ctx.fillRect(x-5,top,10,Math.max(2,bottom-top));});
+ ctx.fillStyle='#9aabc2';ctx.font='12px system-ui';ctx.fillText('Sample price movement',12,18);
+}
+function quiz(correct){document.getElementById('answer').textContent=correct?'Correct! An unfinished candle can change shape before its close.':'Not quite. No candle pattern guarantees what happens next.';}
+document.getElementById('newChart').addEventListener('click',draw);
+document.getElementById('toggle').addEventListener('click',()=>{let n=document.getElementById('notes');n.hidden=!n.hidden;});
+draw();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+</script>
+</body></html>
